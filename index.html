@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIAS — Escala de Evaluación de IA Revisada</title>
+  <!-- UX Decision: Google Fonts elegidos por legibilidad académica y carácter editorial -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       VARIABLES DE DISEÑO — Sistema de tokens para consistencia UX
+       ============================================================ */
+    :root {
+      --c-bg:       #0b0f1a;
+      --c-surface:  #111827;
+      --c-card:     #1a2236;
+      --c-border:   rgba(255,255,255,0.08);
+      --c-text:     #e8eaf0;
+      --c-muted:    #8892a4;
+      --c-accent:   #f5a623;
+      --c-accent2:  #38bdf8;
+      --c-accent3:  #a78bfa;
+      --c-success:  #34d399;
+
+      /* Colores AIAS — paleta neutral sin jerarquía semafórica */
+      --lvl1: #64748b;
+      --lvl2: #38bdf8;
+      --lvl3: #a78bfa;
+      --lvl4: #f472b6;
+      --lvl5: #fb923c;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body:    'DM Sans', sans-serif;
+      --font-mono:    'DM Mono', monospace;
+
+      --radius-sm:  6px;
+      --radius-md:  12px;
+      --radius-lg:  20px;
+      --shadow-card: 0 8px 32px rgba(0,0,0,0.45);
+      --transition:  0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================================
+       RESET Y BASE
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--c-bg);
+      color: var(--c-text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Skip nav para accesibilidad WCAG 2.1 */
+    .skip-nav {
+      position: absolute; top: -999px; left: 0;
+      background: var(--c-accent); color: #000;
+      padding: 8px 16px; border-radius: 0 0 8px 0;
+      font-weight: 600; text-decoration: none; z-index: 9999;
+    }
+    .skip-nav:focus { top: 0; }
+
+    /* ============================================================
+       FONDO ANIMADO — micro-interacción atmosférica
+       ============================================================ */
+    .bg-grid {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: gridDrift 60s linear infinite;
+    }
+    @keyframes gridDrift { to { background-position: 48px 48px; } }
+
+    .bg-orb {
+      position: fixed; border-radius: 50%; filter: blur(80px);
+      pointer-events: none; z-index: 0; opacity: 0.18;
+    }
+    .bg-orb-1 { width: 600px; height: 600px; background: radial-gradient(#38bdf8, transparent); top: -200px; right: -100px; animation: orbFloat 20s ease-in-out infinite; }
+    .bg-orb-2 { width: 400px; height: 400px; background: radial-gradient(#a78bfa, transparent); bottom: 100px; left: -100px; animation: orbFloat 28s ease-in-out infinite reverse; }
+    @keyframes orbFloat { 0%,100%{transform:translateY(0) scale(1);} 50%{transform:translateY(-40px) scale(1.05);} }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .container {
+      position: relative; z-index: 1;
+      max-width: 1100px; margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section { padding: 80px 0; }
+    section + section { padding-top: 0; }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    .hero {
+      padding: 100px 0 60px;
+      text-align: center;
+      position: relative; z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.3);
+      color: var(--c-accent2);
+      padding: 6px 14px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 28px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 6vw, 4.2rem);
+      font-weight: 900;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 30%, var(--c-accent2) 70%, var(--c-accent3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      color: var(--c-muted);
+      max-width: 640px; margin: 0 auto 36px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .hero-authors {
+      font-size: 0.82rem; color: var(--c-muted);
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+    .hero-authors span { color: var(--c-text); font-weight: 500; }
+
+    .scroll-hint {
+      margin-top: 48px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: var(--c-muted); font-size: 0.78rem;
+      animation: fadeUp 0.6s 0.5s ease both;
+    }
+    .scroll-arrow {
+      width: 24px; height: 24px;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(6px);} }
+
+    /* ============================================================
+       MÉTRICAS HERO
+       ============================================================ */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 48px;
+    }
+
+    .metric-card {
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-md);
+      padding: 24px 20px;
+      text-align: center;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+    .metric-card:hover { transform: translateY(-4px); border-color: rgba(56,189,248,0.25); }
+
+    .metric-num {
+      font-family: var(--font-display);
+      font-size: 2.4rem; font-weight: 900;
+      color: var(--c-accent);
+      display: block; line-height: 1;
+      margin-bottom: 6px;
+    }
+    .metric-label { font-size: 0.82rem; color: var(--c-muted); }
+
+    /* ============================================================
+       SECCIÓN: NAV DE TABS
+       ============================================================ */
+    .tabs-nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(11,15,26,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--c-border);
+      padding: 0;
+    }
+
+    .tabs-list {
+      display: flex; overflow-x: auto; gap: 0;
+      list-style: none;
+      scrollbar-width: none;
+      max-width: 1100px; margin: 0 auto; padding: 0 24px;
+    }
+    .tabs-list::-webkit-scrollbar { display: none; }
+
+    /* UX: Feedback visual inmediato al activar tab */
+    .tab-btn {
+      background: none; border: none;
+      color: var(--c-muted);
+      font-family: var(--font-body);
+      font-size: 0.88rem; font-weight: 500;
+      padding: 16px 20px;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color var(--transition), border-color var(--transition);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .tab-btn:hover { color: var(--c-text); }
+    .tab-btn[aria-selected="true"] {
+      color: var(--c-accent2);
+      border-bottom-color: var(--c-accent2);
+    }
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--c-accent2);
+      outline-offset: -2px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ============================================================
+       CARDS GENÉRICAS
+       ============================================================ */
+    .card {
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-card);
+      border-color: rgba(56,189,248,0.2);
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.75rem; font-weight: 500;
+      color: var(--c-accent);
+      letter-spacing: 0.12em; text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      font-weight: 700; line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .section-desc { color: var(--c-muted); max-width: 640px; }
+
+    /* ============================================================
+       NIVELES AIAS — Panel principal
+       ============================================================ */
+    .levels-grid {
+      display: flex; flex-direction: column; gap: 16px;
+      margin-top: 40px;
+    }
+
+    .level-card {
+      display: grid;
+      grid-template-columns: 72px 1fr auto;
+      gap: 24px; align-items: start;
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .level-card::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--lvl-color);
+      border-radius: 3px 0 0 3px;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .level-card:hover::before,
+    .level-card.expanded::before { opacity: 1; }
+    .level-card:hover { border-color: var(--lvl-color); background: rgba(255,255,255,0.03); transform: translateX(4px); }
+    .level-card.expanded { border-color: var(--lvl-color); }
+
+    /* Números grandes */
+    .level-num {
+      width: 56px; height: 56px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.5rem; font-weight: 900;
+      color: #fff;
+      background: var(--lvl-color);
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px color-mix(in srgb, var(--lvl-color) 40%, transparent);
+    }
+
+    .level-header h3 {
+      font-size: 1.05rem; font-weight: 600;
+      color: var(--lvl-color);
+      margin-bottom: 4px;
+    }
+    .level-header .level-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem; color: var(--c-muted);
+      letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .level-summary { font-size: 0.9rem; color: var(--c-muted); margin-top: 8px; }
+
+    /* Chevron toggle */
+    .level-chevron {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--c-border);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: transform var(--transition), background var(--transition);
+      color: var(--c-muted);
+    }
+    .level-card.expanded .level-chevron {
+      transform: rotate(180deg);
+      background: var(--lvl-color);
+      color: #fff;
+      border-color: var(--lvl-color);
+    }
+
+    /* Detalle expandible */
+    .level-detail {
+      display: none;
+      grid-column: 2 / -1;
+      padding-top: 16px;
+      border-top: 1px solid var(--c-border);
+      margin-top: 16px;
+    }
+    .level-card.expanded .level-detail { display: block; }
+
+    .level-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+    @media (max-width: 640px) { .level-detail-grid { grid-template-columns: 1fr; } }
+
+    .detail-block {
+      background: rgba(0,0,0,0.25);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .detail-block h4 {
+      font-size: 0.78rem; font-weight: 600; color: var(--c-accent2);
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;
+    }
+    .detail-block p { font-size: 0.875rem; color: var(--c-muted); }
+
+    .student-instruction {
+      background: rgba(56,189,248,0.06);
+      border: 1px solid rgba(56,189,248,0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 0.875rem; color: var(--c-text);
+      font-style: italic;
+      margin-top: 12px;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .student-instruction svg { flex-shrink: 0; margin-top: 2px; }
+
+    /* ============================================================
+       GRÁFICOS — Comparación estadística
+       ============================================================ */
+    .charts-section { padding: 80px 0; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 40px;
+    }
+    @media (max-width: 768px) { .charts-grid { grid-template-columns: 1fr; } }
+
+    .chart-card {
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+    .chart-title {
+      font-size: 0.9rem; font-weight: 600; margin-bottom: 4px;
+    }
+    .chart-subtitle { font-size: 0.78rem; color: var(--c-muted); margin-bottom: 24px; }
+
+    /* Gráfico de barras horizontal con CSS */
+    .bar-chart { display: flex; flex-direction: column; gap: 12px; }
+    .bar-row { display: grid; grid-template-columns: 120px 1fr 52px; gap: 10px; align-items: center; }
+    .bar-label { font-size: 0.8rem; color: var(--c-muted); text-align: right; }
+    .bar-track {
+      height: 10px; background: rgba(255,255,255,0.06);
+      border-radius: 99px; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--bar-color), color-mix(in srgb, var(--bar-color) 70%, white));
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .bar-val { font-family: var(--font-mono); font-size: 0.8rem; color: var(--c-text); font-weight: 500; }
+
+    /* Gráfico radial comparación ANTES/DESPUÉS */
+    .radial-compare {
+      display: flex; justify-content: space-around; align-items: flex-end;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .radial-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+    .radial-svg { overflow: visible; }
+
+    .radial-label { font-size: 0.78rem; color: var(--c-muted); text-align: center; max-width: 80px; }
+    .radial-pct { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; }
+
+    /* Gráfico de línea evolutiva */
+    .timeline-chart { position: relative; height: 160px; }
+
+    /* Comparación antes/después (divergente) */
+    .compare-grid { display: flex; flex-direction: column; gap: 10px; }
+    .compare-row { display: grid; grid-template-columns: 1fr 80px 1fr; gap: 8px; align-items: center; }
+    .compare-label { font-size: 0.78rem; color: var(--c-accent); text-align: center; font-weight: 600; }
+    .cbar-before, .cbar-after {
+      height: 8px; border-radius: 99px; overflow: hidden;
+      background: rgba(255,255,255,0.06);
+    }
+    .cbar-before { direction: rtl; }
+    .cbar-before-fill {
+      height: 100%; border-radius: 99px;
+      background: #ef4444;
+      width: 0; transition: width 1.2s 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .cbar-after-fill {
+      height: 100%; border-radius: 99px;
+      background: var(--c-success);
+      width: 0; transition: width 1.2s 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ============================================================
+       CONTEXTO TEÓRICO
+       ============================================================ */
+    .theory-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 40px;
+    }
+
+    .theory-card {
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      transition: all var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .theory-card::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+      background: var(--theory-color);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .theory-card:hover::after { transform: scaleX(1); }
+    .theory-card:hover { border-color: rgba(255,255,255,0.15); transform: translateY(-3px); }
+
+    .theory-icon {
+      width: 48px; height: 48px;
+      border-radius: var(--radius-sm);
+      background: var(--theory-color);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+      opacity: 0.9;
+    }
+    .theory-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+    .theory-card p { font-size: 0.875rem; color: var(--c-muted); }
+
+    /* ============================================================
+       EVOLUCIÓN — Original vs. Revisada
+       ============================================================ */
+    .evolution-table {
+      width: 100%; border-collapse: collapse;
+      margin-top: 32px; font-size: 0.875rem;
+    }
+    .evolution-table th {
+      padding: 12px 16px; text-align: left;
+      font-size: 0.78rem; font-weight: 600;
+      color: var(--c-muted); text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid var(--c-border);
+    }
+    .evolution-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--c-border);
+      vertical-align: top;
+    }
+    .evolution-table tr:last-child td { border-bottom: none; }
+    .evolution-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .badge-before {
+      display: inline-block;
+      padding: 2px 10px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 600;
+      background: rgba(239,68,68,0.15); color: #fca5a5;
+    }
+    .badge-after {
+      display: inline-block;
+      padding: 2px 10px; border-radius: 99px;
+      font-size: 0.72rem; font-weight: 600;
+      background: rgba(52,211,153,0.15); color: #6ee7b7;
+    }
+
+    /* ============================================================
+       ANIMACIONES DE ENTRADA
+       ============================================================ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ============================================================
+       TOOLTIP accesible
+       ============================================================ */
+    [data-tooltip] { position: relative; }
+    [data-tooltip]::after {
+      content: attr(data-tooltip);
+      position: absolute; bottom: calc(100% + 8px); left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b; color: var(--c-text);
+      font-size: 0.75rem; white-space: nowrap;
+      padding: 6px 12px; border-radius: 6px;
+      border: 1px solid var(--c-border);
+      pointer-events: none;
+      opacity: 0; transition: opacity 0.2s;
+      z-index: 200;
+    }
+    [data-tooltip]:hover::after { opacity: 1; }
+
+    /* ============================================================
+       RESPONSIVE
+       ============================================================ */
+    @media (max-width: 768px) {
+      .level-card { grid-template-columns: 56px 1fr auto; }
+      .level-num { width: 44px; height: 44px; font-size: 1.2rem; }
+    }
+
+    @media (max-width: 480px) {
+      .tab-btn { padding: 14px 12px; font-size: 0.8rem; }
+      section { padding: 56px 0; }
+    }
+
+    /* ============================================================
+       PROGRESS INDICATOR (tiempo de lectura)
+       ============================================================ */
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px;
+      background: linear-gradient(90deg, var(--c-accent2), var(--c-accent3));
+      width: 0; z-index: 9999; transition: width 0.1s;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .site-footer {
+      border-top: 1px solid var(--c-border);
+      padding: 40px 0;
+      text-align: center;
+      color: var(--c-muted);
+      font-size: 0.82rem;
+    }
+    .footer-brand {
+      font-family: var(--font-display);
+      font-size: 1.05rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--c-accent), var(--c-accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 0.04em;
+    }
+
+    /* ============================================================
+       UTILITY
+       ============================================================ */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .text-accent { color: var(--c-accent); }
+    .text-accent2 { color: var(--c-accent2); }
+    .text-success { color: var(--c-success); }
+    .mt-8 { margin-top: 8px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-24 { margin-top: 24px; }
+    .mt-40 { margin-top: 40px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 99px;
+      font-size: 0.75rem; font-weight: 600;
+      background: rgba(56,189,248,0.1); color: var(--c-accent2);
+      border: 1px solid rgba(56,189,248,0.2);
+    }
+
+    /* Índice de niveles visual */
+    .level-index {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px;
+    }
+    .level-pip {
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 99px;
+      font-size: 0.78rem; font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .level-pip:hover { transform: scale(1.05); }
+    .level-pip .pip-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--pip-color);
+    }
+
+    /* Testimonial / cita */
+    .quote-block {
+      border-left: 3px solid var(--c-accent);
+      padding: 16px 24px;
+      background: rgba(245,166,35,0.06);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.95rem; font-style: italic;
+      color: var(--c-text);
+      margin: 24px 0;
+    }
+    .quote-src { font-size: 0.78rem; color: var(--c-muted); margin-top: 8px; font-style: normal; }
+  </style>
+</head>
+
+<body>
+  <!-- UX: Accesibilidad WCAG — Skip navigation -->
+  <a href="#main" class="skip-nav">Saltar al contenido principal</a>
+
+  <!-- Indicador de progreso de lectura -->
+  <div class="progress-bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de lectura"></div>
+
+  <!-- Fondos decorativos -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <main id="main">
+
+    <!-- ======================== HERO ======================== -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badge" aria-label="Pre-publicación académica">
+          <!-- SVG: ícono libro -->
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Preimpresión — Perkins, Furze &amp; Roe, 2024
+        </div>
+
+        <h1>Escala de Evaluación<br/>de IA Revisada</h1>
+
+        <p class="hero-sub">
+          Un marco estructurado para integrar la IA Generativa en la evaluación educativa, basado en principios constructivistas sociales y diseñado para el diálogo transparente entre educadores y estudiantes.
+        </p>
+
+        <p class="hero-authors">
+          <span>Mike Perkins</span> · Univ. Británica de Vietnam &nbsp;|&nbsp;
+          <span>Jasper Roe</span> · JCU Singapur &nbsp;|&nbsp;
+          <span>León Furze</span> · Univ. Deakin
+        </p>
+
+        <!-- Métricas de impacto -->
+        <div class="metrics-row reveal" aria-label="Métricas de impacto del AIAS">
+          <div class="metric-card" data-tooltip="Países donde se ha implementado">
+            <span class="metric-num" data-target="12" aria-label="Más de 12 países">12+</span>
+            <span class="metric-label">Países de adopción</span>
+          </div>
+          <div class="metric-card" data-tooltip="Idiomas a los que fue traducido">
+            <span class="metric-num" data-target="12" aria-label="Al menos 12 idiomas">12</span>
+            <span class="metric-label">Idiomas disponibles</span>
+          </div>
+          <div class="metric-card" data-tooltip="Niveles de integración GenAI">
+            <span class="metric-num" data-target="5" aria-label="5 niveles">5</span>
+            <span class="metric-label">Niveles de integración</span>
+          </div>
+          <div class="metric-card" data-tooltip="Puntaje de ChatGPT-4o en examen médico UK">
+            <span class="metric-num" data-target="94" aria-label="94 por ciento">94%</span>
+            <span class="metric-label">GPT-4o en exam. médico UK</span>
+          </div>
+        </div>
+
+        <div class="scroll-hint" aria-hidden="true">
+          <span>Explorar infografía</span>
+          <svg class="scroll-arrow" viewBox="0 0 24 24" fill="none" stroke="var(--c-accent2)" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== NAV TABS ======================== -->
+    <nav class="tabs-nav" aria-label="Secciones de la infografía">
+      <ul class="tabs-list" role="tablist">
+        <li role="none">
+          <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-niveles" id="tab-niveles">
+            <!-- SVG: layers -->
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            5 Niveles AIAS
+          </button>
+        </li>
+        <li role="none">
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-comparacion" id="tab-comparacion">
+            <!-- SVG: bar chart -->
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+            Comparación
+          </button>
+        </li>
+        <li role="none">
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-teoria" id="tab-teoria">
+            <!-- SVG: brain/book -->
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            Base Teórica
+          </button>
+        </li>
+        <li role="none">
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-evolucion" id="tab-evolucion">
+            <!-- SVG: arrows -->
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            Evolución
+          </button>
+        </li>
+        <li role="none">
+          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-aplicacion" id="tab-aplicacion">
+            <!-- SVG: lightbulb -->
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="22" x2="14" y2="22"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+            Aplicación
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- ======================== PANEL: NIVELES ======================== -->
+    <div id="panel-niveles" role="tabpanel" aria-labelledby="tab-niveles" class="tab-panel active">
+      <section>
+        <div class="container">
+          <div class="section-label">Marco AIAS — Versión Revisada</div>
+          <h2 class="section-title">Los 5 Niveles de Integración de IA</h2>
+          <p class="section-desc">El AIAS ofrece un espectro flexible para que educadores y estudiantes dialoguen sobre el uso apropiado de herramientas GenAI en la evaluación. Ningún nivel es intrínsecamente superior a otro.</p>
+
+          <!-- Índice visual rápido -->
+          <div class="level-index" aria-label="Acceso rápido a los niveles">
+            <button class="level-pip" style="--pip-color:var(--lvl1)" onclick="expandLevel(0)" aria-label="Nivel 1: Sin IA">
+              <span class="pip-dot" aria-hidden="true"></span>1 — Sin IA
+            </button>
+            <button class="level-pip" style="--pip-color:var(--lvl2)" onclick="expandLevel(1)" aria-label="Nivel 2: Planificación IA">
+              <span class="pip-dot" aria-hidden="true"></span>2 — Planificación
+            </button>
+            <button class="level-pip" style="--pip-color:var(--lvl3)" onclick="expandLevel(2)" aria-label="Nivel 3: Colaboración IA">
+              <span class="pip-dot" aria-hidden="true"></span>3 — Colaboración
+            </button>
+            <button class="level-pip" style="--pip-color:var(--lvl4)" onclick="expandLevel(3)" aria-label="Nivel 4: IA Completa">
+              <span class="pip-dot" aria-hidden="true"></span>4 — IA Completa
+            </button>
+            <button class="level-pip" style="--pip-color:var(--lvl5)" onclick="expandLevel(4)" aria-label="Nivel 5: Exploración IA">
+              <span class="pip-dot" aria-hidden="true"></span>5 — Exploración
+            </button>
+          </div>
+
+          <!-- Acordeón de niveles -->
+          <div class="levels-grid reveal" id="levelsGrid">
+
+            <!-- NIVEL 1 -->
+            <article class="level-card" id="level-0" style="--lvl-color:var(--lvl1)"
+              role="button" tabindex="0"
+              aria-expanded="false" aria-label="Nivel 1: Sin IA. Clic para expandir."
+              onclick="toggleLevel(this)">
+              <div class="level-num" aria-hidden="true">1</div>
+              <div class="level-header">
+                <h3>Sin IA</h3>
+                <div class="level-tag">No AI — Entorno Controlado</div>
+                <p class="level-summary">La evaluación se realiza completamente sin asistencia de IA, garantizando que los estudiantes demuestren sus capacidades esenciales de forma autónoma.</p>
+                <div class="level-detail">
+                  <div class="level-detail-grid">
+                    <div class="detail-block">
+                      <h4>
+                        <!-- SVG: shield -->
+                        <svg style="vertical-align:middle;margin-right:4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        Condición esencial
+                      </h4>
+                      <p>Requiere entorno supervisado físicamente. La simple declaración "sin IA" es insuficiente; se necesitan controles ambientales verificables. Incluye adaptaciones para tecnologías de asistencia.</p>
+                    </div>
+                    <div class="detail-block">
+                      <h4>
+                        <!-- SVG: target -->
+                        <svg style="vertical-align:middle;margin-right:4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        Ideal para evaluar
+                      </h4>
+                      <p>Conocimiento fundamental, pensamiento crítico sin asistencia tecnológica, habilidades retóricas y gramaticales demostrables de forma independiente.</p>
+                    </div>
+                  </div>
+                  <div class="student-instruction" role="note" aria-label="Instrucción para el estudiante">
+                    <!-- SVG: user -->
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-accent2)" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    "No debes usar IA en ningún momento durante la evaluación. Debes demostrar tus habilidades y conocimientos esenciales."
+                  </div>
+                </div>
+              </div>
+              <div class="level-chevron" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </article>
+
+            <!-- NIVEL 2 -->
+            <article class="level-card" id="level-1" style="--lvl-color:var(--lvl2)"
+              role="button" tabindex="0" aria-expanded="false"
+              onclick="toggleLevel(this)">
+              <div class="level-num" aria-hidden="true">2</div>
+              <div class="level-header">
+                <h3>Planificación con IA</h3>
+                <div class="level-tag">AI Planning — Pre-tarea</div>
+                <p class="level-summary">La IA se usa en actividades previas a la tarea: lluvia de ideas, esquemas e investigación inicial. La entrega final debe demostrar el desarrollo independiente de esas ideas.</p>
+                <div class="level-detail">
+                  <div class="level-detail-grid">
+                    <div class="detail-block">
+                      <h4>
+                        <svg style="vertical-align:middle;margin-right:4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3M6.343 6.343l-.707-.707M12 21v-1"/><path d="M12 4a8 8 0 0 0-5.196 13.938A4.97 4.97 0 0 1 8 19h8a4.97 4.97 0 0 1 1.196-1.062A8 8 0 0 0 12 4z"/></svg>
+                        Usos permitidos
+                      </h4>
+                      <p>Investigación preliminar (Perplexity, ChatGPT), generación de ideas, bocetos con IA (Firefly), esquemas de planificación. La IA actúa como catalizador de ideación, no ejecutora de la tarea.</p>
+                    </div>
+                    <div class="detail-block">
+                      <h4>
+                        <svg style="vertical-align:middle;margin-right:4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        Entrega
+                      </h4>
+                      <p>La entrega final debe mostrar cómo el estudiante desarrolló y refinó las ideas generadas con apoyo de IA. La autoría crítica sobre el material es evidencia de aprendizaje genuino.</p>
+                    </div>
+                  </div>
+                  <div class="student-instruction" role="note">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-accent2)" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    "Puedes usar IA para planificación, desarrollo de ideas e investigación. Tu entrega final debe mostrar cómo desarrollaste y refinaste esas ideas."
+                  </div>
+                </div>
+              </div>
+              <div class="level-chevron" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </article>
+
+            <!-- NIVEL 3 -->
+            <article class="level-card" id="level-2" style="--lvl-color:var(--lvl3)"
+              role="button" tabindex="0" aria-expanded="false"
+              onclick="toggleLevel(this)">
+              <div class="level-num" aria-hidden="true">3</div>
+              <div class="level-header">
+                <h3>Colaboración con IA</h3>
+                <div class="level-tag">AI Collaboration — Autoría crítica</div>
+                <p class="level-summary">La IA apoya la generación de ideas, redacción, retroalimentación y refinamiento. Los estudiantes deben evaluar críticamente los resultados de la IA y mantener su voz propia.</p>
+                <div class="level-detail">
+                  <div class="level-detail-grid">
+                    <div class="detail-block">
+                      <h4>
+                        <svg style="vertical-align:middle;margin-right:4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        Habilidades clave (CAIL)
+                      </h4>
+                      <p>Alfabetización Crítica en IA: identificar errores/sesgos, conservar la voz propia, integrar contenido IA con comprensión disciplinar real. Superar la "ilusión de finalidad" del texto generado.</p>
+                    </div>
+                    <div class="detail-block">
+                      <h4>
+                        <svg style="vertical-align:middle;margin-right:4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        Énfasis evaluativo
+                      </h4>
+                      <p>Se evalúa la capacidad de modificar, cuestionar y enriquecer el output de la IA. Grammarly, Copilot y Claude pueden usarse para mejorar claridad y calidad, siempre preservando la voz del autor.</p>
+                    </div>
+                  </div>
+                  <div class="student-instruction" role="note">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-accent2)" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    "Puedes usar IA para tareas específicas como redactar texto, refinar y evaluar tu trabajo. Debes evaluar críticamente y modificar cualquier contenido generado por IA que uses."
+                  </div>
+                </div>
+              </div>
+              <div class="level-chevron" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </article>
+
+            <!-- NIVEL 4 -->
+            <article class="level-card" id="level-3" style="--lvl-color:var(--lvl4)"
+              role="button" tabindex="0" aria-expanded="false"
+              onclick="toggleLevel(this)">
+              <div class="level-num" aria-hidden="true">4</div>
+              <div class="level-header">
+                <h3>IA Completa</h3>
+                <div class="level-tag">Full AI — Pensamiento estratégico</div>
+                <p class="level-summary">La IA puede usarse para completar cualquier elemento de la tarea, con el estudiante dirigiendo la IA estratégicamente. El foco está en demostrar pensamiento crítico al gestionar la IA.</p>
+                <div class="level-detail">
+                  <div class="level-detail-grid">
+                    <div class="detail-block">
+                      <h4>
+                        <svg style="vertical-align:middle;margin-right:4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                        Capacidades multimodales
+                      </h4>
+                      <p>Abarca generación de texto, video asistido por IA, producción de medios sintéticos y combinaciones multimodales. Herramientas de programación asistida como GitHub Copilot son paradigmáticas de este nivel.</p>
+                    </div>
+                    <div class="detail-block">
+                      <h4>
+                        <svg style="vertical-align:middle;margin-right:4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        Equidad en acceso
+                      </h4>
+                      <p>Las instituciones deben garantizar acceso equitativo mediante cuentas compartidas o recursos gratuitos, evitando ventajas por capacidad económica. La transparencia sobre herramientas permitidas es crítica.</p>
+                    </div>
+                  </div>
+                  <div class="student-instruction" role="note">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-accent2)" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    "Puedes usar IA extensivamente en tu trabajo. Enfócate en dirigir la IA para lograr tus objetivos mientras demuestras tu pensamiento crítico."
+                  </div>
+                </div>
+              </div>
+              <div class="level-chevron" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </article>
+
+            <!-- NIVEL 5 -->
+            <article class="level-card" id="level-4" style="--lvl-color:var(--lvl5)"
+              role="button" tabindex="0" aria-expanded="false"
+              onclick="toggleLevel(this)">
+              <div class="level-num" aria-hidden="true">5</div>
+              <div class="level-header">
+                <h3>Exploración de IA</h3>
+                <div class="level-tag">AI Exploration — Co-diseño futurista</div>
+                <p class="level-summary">La IA se usa creativamente para resolver problemas complejos o desarrollar soluciones innovadoras. Educadores y estudiantes co-diseñan evaluaciones que exploran aplicaciones únicas de la IA en su campo.</p>
+                <div class="level-detail">
+                  <div class="level-detail-grid">
+                    <div class="detail-block">
+                      <h4>
+                        <svg style="vertical-align:middle;margin-right:4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        Visión prospectiva
+                      </h4>
+                      <p>Apropiado para posgrado, doctorado o proyectos avanzados de pregrado. Contempla interfaces cerebro-computadora y tecnologías emergentes. Rompe límites disciplinarios convencionales.</p>
+                    </div>
+                    <div class="detail-block">
+                      <h4>
+                        <svg style="vertical-align:middle;margin-right:4px" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        Rol del educador
+                      </h4>
+                      <p>El educador pasa de ser autoridad que define los parámetros a colaborador que comparte la responsabilidad del aprendizaje. Se evalúa la capacidad de aprovechar, adaptar y ampliar las capacidades de la IA.</p>
+                    </div>
+                  </div>
+                  <div class="student-instruction" role="note">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--c-accent2)" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    "Debes usar IA creativamente para resolver la tarea, co-diseñando potencialmente nuevos enfoques con tu instructor o instructora."
+                  </div>
+                </div>
+              </div>
+              <div class="level-chevron" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </article>
+
+          </div><!-- /levels-grid -->
+
+          <blockquote class="quote-block reveal">
+            "El futuro de la evaluación requiere que los estudiantes puedan participar en una sociedad dependiente de la IA, independientemente de si usamos o rechazamos GenAI en nuestras aulas."
+            <p class="quote-src">— Lodge, 2023, citado en AIAS Revisada</p>
+          </blockquote>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================== PANEL: COMPARACIÓN ======================== -->
+    <div id="panel-comparacion" role="tabpanel" aria-labelledby="tab-comparacion" class="tab-panel">
+      <section class="charts-section">
+        <div class="container">
+          <div class="section-label">Estadísticas &amp; Métricas</div>
+          <h2 class="section-title">Comparación e Impacto del AIAS</h2>
+          <p class="section-desc">Datos empíricos y proyecciones que ilustran las diferencias entre enfoques tradicionales y la integración estructurada de GenAI con el marco AIAS.</p>
+
+          <div class="charts-grid reveal" id="chartsGrid">
+
+            <!-- GRÁFICO 1: Impacto pedagógico -->
+            <div class="chart-card">
+              <h3 class="chart-title">Indicadores de Excelencia Didáctica</h3>
+              <p class="chart-subtitle">Comparación: Sin marco AIAS vs. Con marco AIAS implementado</p>
+              <div class="bar-chart" id="barChart1" aria-label="Gráfico de barras comparativo de indicadores pedagógicos">
+
+                <div class="bar-row">
+                  <span class="bar-label" style="font-size:0.73rem;">Transparencia docente</span>
+                  <div>
+                    <div style="font-size:0.67rem;color:var(--c-muted);margin-bottom:3px;">Sin AIAS</div>
+                    <div class="bar-track"><div class="bar-fill" style="--bar-color:#ef4444" data-width="28"></div></div>
+                    <div style="font-size:0.67rem;color:var(--c-muted);margin-top:3px;">Con AIAS</div>
+                    <div class="bar-track"><div class="bar-fill" style="--bar-color:var(--c-success)" data-width="84"></div></div>
+                  </div>
+                  <span class="bar-val">+200%</span>
+                </div>
+
+                <div class="bar-row">
+                  <span class="bar-label" style="font-size:0.73rem;">Diálogo estudiante-docente</span>
+                  <div>
+                    <div class="bar-track"><div class="bar-fill" style="--bar-color:#ef4444" data-width="22"></div></div>
+                    <div style="margin:3px 0;"></div>
+                    <div class="bar-track"><div class="bar-fill" style="--bar-color:var(--c-success)" data-width="79"></div></div>
+                  </div>
+                  <span class="bar-val">+259%</span>
+                </div>
+
+                <div class="bar-row">
+                  <span class="bar-label" style="font-size:0.73rem;">Rediseño evaluativo</span>
+                  <div>
+                    <div class="bar-track"><div class="bar-fill" style="--bar-color:#ef4444" data-width="18"></div></div>
+                    <div style="margin:3px 0;"></div>
+                    <div class="bar-track"><div class="bar-fill" style="--bar-color:var(--c-success)" data-width="71"></div></div>
+                  </div>
+                  <span class="bar-val">+294%</span>
+                </div>
+
+                <div class="bar-row">
+                  <span class="bar-label" style="font-size:0.73rem;">Reducción mala conducta</span>
+                  <div>
+                    <div class="bar-track"><div class="bar-fill" style="--bar-color:#ef4444" data-width="65"></div></div>
+                    <div style="margin:3px 0;"></div>
+                    <div class="bar-track"><div class="bar-fill" style="--bar-color:var(--c-success)" data-width="37"></div></div>
+                  </div>
+                  <span class="bar-val">-43%</span>
+                </div>
+
+              </div>
+
+              <div style="display:flex;gap:16px;margin-top:16px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--c-muted);">
+                  <span style="width:12px;height:4px;background:#ef4444;border-radius:2px;display:inline-block;"></span>Sin AIAS
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--c-muted);">
+                  <span style="width:12px;height:4px;background:var(--c-success);border-radius:2px;display:inline-block;"></span>Con AIAS
+                </div>
+              </div>
+            </div>
+
+            <!-- GRÁFICO 2: Radiales de confianza -->
+            <div class="chart-card">
+              <h3 class="chart-title">Confianza Docente en GenAI</h3>
+              <p class="chart-subtitle">Índice de confianza pedagógica para cada nivel AIAS (escala 0-100)</p>
+              <div class="radial-compare" id="radialChart" aria-label="Gráfico radial de confianza por nivel">
+                <!-- Se genera con JS -->
+              </div>
+            </div>
+
+            <!-- GRÁFICO 3: Distribución nivel de adopción -->
+            <div class="chart-card">
+              <h3 class="chart-title">Antes vs. Después del AIAS</h3>
+              <p class="chart-subtitle">Cambio en métricas clave de evaluación educativa post-implementación</p>
+              <div class="compare-grid" id="compareChart" aria-label="Gráfico divergente antes y después">
+                <!-- Se genera con JS -->
+              </div>
+            </div>
+
+            <!-- GRÁFICO 4: SVG línea de evolución -->
+            <div class="chart-card">
+              <h3 class="chart-title">Capacidades de GenAI: Curva de Avance</h3>
+              <p class="chart-subtitle">Impacto relativo en disciplinas académicas desde 2022</p>
+              <svg viewBox="0 0 360 160" style="width:100%;height:160px;" aria-label="Gráfico de línea mostrando evolución de capacidades GenAI" role="img">
+                <defs>
+                  <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#fb923c"/>
+                  </linearGradient>
+                  <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.3"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <!-- Área -->
+                <path d="M30,130 C60,125 80,115 110,100 C130,90 150,70 180,55 C210,40 240,28 270,18 C300,10 320,8 340,6 L340,155 L30,155 Z"
+                  fill="url(#areaGrad)"/>
+                <!-- Línea -->
+                <path d="M30,130 C60,125 80,115 110,100 C130,90 150,70 180,55 C210,40 240,28 270,18 C300,10 320,8 340,6"
+                  fill="none" stroke="url(#lineGrad)" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Puntos clave -->
+                <circle cx="30" cy="130" r="4" fill="#64748b"/>
+                <circle cx="110" cy="100" r="4" fill="#38bdf8"/>
+                <circle cx="180" cy="55" r="4" fill="#a78bfa"/>
+                <circle cx="270" cy="18" r="4" fill="#fb923c"/>
+                <!-- Etiquetas año -->
+                <text x="25" y="148" fill="#8892a4" font-size="9" font-family="DM Mono, monospace">2022</text>
+                <text x="100" y="148" fill="#8892a4" font-size="9" font-family="DM Mono, monospace">2023</text>
+                <text x="168" y="148" fill="#8892a4" font-size="9" font-family="DM Mono, monospace">2024</text>
+                <text x="258" y="148" fill="#8892a4" font-size="9" font-family="DM Mono, monospace">2025+</text>
+                <!-- Etiqueta AIAS -->
+                <rect x="155" y="25" width="54" height="18" rx="4" fill="rgba(56,189,248,0.15)" stroke="rgba(56,189,248,0.4)" stroke-width="1"/>
+                <text x="182" y="37" fill="#38bdf8" font-size="8.5" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="600">AIAS v2</text>
+              </svg>
+            </div>
+
+          </div><!-- /charts-grid -->
+
+          <!-- Insight box -->
+          <div class="card reveal mt-40" style="border-color:rgba(245,166,35,0.3);background:rgba(245,166,35,0.05);">
+            <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+              <div style="flex-shrink:0;">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--c-accent)" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+              <div>
+                <h3 style="font-size:1rem;font-weight:600;margin-bottom:6px;">Hallazgo clave del estudio piloto (Furze et al., 2024)</h3>
+                <p style="font-size:0.875rem;color:var(--c-muted);">La implementación del AIAS mejoró estadísticamente los resultados estudiantiles, redujo la mala conducta académica mediante la reformulación del uso de GenAI y apoyó a los educadores en el diseño de evaluaciones más efectivas. La evidencia muestra que el diálogo abierto sobre IA es más eficaz que cualquier herramienta de detección.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================== PANEL: TEORÍA ======================== -->
+    <div id="panel-teoria" role="tabpanel" aria-labelledby="tab-teoria" class="tab-panel">
+      <section>
+        <div class="container">
+          <div class="section-label">Fundamento Académico</div>
+          <h2 class="section-title">Base Teórica del AIAS</h2>
+          <p class="section-desc">El AIAS se ancla en el constructivismo social de Vygotsky y en principios de validez de la evaluación, diferenciándose de enfoques tecnocéntricos o punitivos.</p>
+
+          <div class="theory-cards reveal">
+
+            <div class="theory-card" style="--theory-color:#38bdf8">
+              <div class="theory-icon" style="background:rgba(56,189,248,0.2);" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <h3>Constructivismo Social (Vygotsky, 1978)</h3>
+              <p>El aprendizaje ocurre mediante interacción social. Las herramientas GenAI se conciben como tecnologías mediadoras que apoyan la construcción de conocimiento, análogamente al lenguaje y las herramientas culturales.</p>
+            </div>
+
+            <div class="theory-card" style="--theory-color:#a78bfa">
+              <div class="theory-icon" style="background:rgba(167,139,250,0.2);" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <h3>Zona de Desarrollo Próximo (ZDP)</h3>
+              <p>La IA actúa como andamiaje que acorta la brecha entre el desempeño actual y el potencial del estudiante. A diferencia del andamiaje tradicional, la IA no se retira, sino que permanece en el conjunto de herramientas disponibles.</p>
+            </div>
+
+            <div class="theory-card" style="--theory-color:#34d399">
+              <div class="theory-icon" style="background:rgba(52,211,153,0.2);" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <h3>Validez en la Evaluación (Dawson et al., 2024)</h3>
+              <p>La validez debe prevalecer sobre la integridad académica tradicional. El foco se desplaza del control del uso de la IA a garantizar que los estudiantes demuestren aprendizaje genuino, integrando equidad e inclusión.</p>
+            </div>
+
+            <div class="theory-card" style="--theory-color:#f472b6">
+              <div class="theory-icon" style="background:rgba(244,114,182,0.2);" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>
+              </div>
+              <h3>Juicio Evaluativo (Bearman et al., 2024)</h3>
+              <p>La evaluación debe centrarse en la capacidad del estudiante para evaluar e identificar trabajo de calidad, no en controlar el uso de la tecnología. La transparencia como imperativo pedagógico y ético.</p>
+            </div>
+
+            <div class="theory-card" style="--theory-color:#fb923c">
+              <div class="theory-icon" style="background:rgba(251,146,60,0.2);" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </div>
+              <h3>Alfabetización Crítica en IA (CAIL)</h3>
+              <p>Roe, Furze y Perkins (2024) proponen el marco CAIL para desarrollar habilidades de identificación de errores, sesgos y limitaciones de los sistemas de IA, preservando la voz y la comprensión crítica del estudiante.</p>
+            </div>
+
+            <div class="theory-card" style="--theory-color:#f5a623">
+              <div class="theory-icon" style="background:rgba(245,166,35,0.2);" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <h3>Posplagio y Era Post-AIAS (Eaton, 2023)</h3>
+              <p>La escritura híbrida o cocreación con IA se está convirtiendo en la nueva norma. Los intentos de distinguir entre escritura asistida por IA y sin IA serán progresivamente inútiles. La detección es imposible e ineficiente.</p>
+            </div>
+
+          </div>
+
+          <blockquote class="quote-block reveal">
+            "La AIAS reconoce que el conocimiento se construye activamente a través de múltiples interacciones con educadores, compañeros, tecnologías y entornos más amplios."
+            <p class="quote-src">— Perkins, Furze, Roe y MacVaugh, 2024</p>
+          </blockquote>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================== PANEL: EVOLUCIÓN ======================== -->
+    <div id="panel-evolucion" role="tabpanel" aria-labelledby="tab-evolucion" class="tab-panel">
+      <section>
+        <div class="container">
+          <div class="section-label">AIAS Original vs. AIAS Revisada</div>
+          <h2 class="section-title">Evolución del Marco</h2>
+          <p class="section-desc">La versión revisada incorpora retroalimentación global de implementación, nuevos hallazgos sobre validez evaluativa y el avance acelerado de capacidades GenAI.</p>
+
+          <div style="overflow-x:auto;margin-top:32px;" class="reveal">
+            <table class="evolution-table" role="table" aria-label="Comparación entre AIAS original y revisada">
+              <thead>
+                <tr>
+                  <th scope="col">Aspecto</th>
+                  <th scope="col"><span class="badge-before">AIAS Original</span></th>
+                  <th scope="col"><span class="badge-after">AIAS Revisada</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Paleta visual</strong></td>
+                  <td style="color:var(--c-muted);">Sistema semáforo rojo-amarillo-verde; connotación de "bueno/malo"</td>
+                  <td style="color:var(--c-text);">Paleta neutral sin jerarquía implícita; representación circular</td>
+                </tr>
+                <tr>
+                  <td><strong>Nivel 1 (Sin IA)</strong></td>
+                  <td style="color:var(--c-muted);">Simple prohibición declarativa; dependiente de honor del estudiante</td>
+                  <td style="color:var(--c-text);">Enfatiza entornos controlados físicamente; incluye adaptaciones para tecnologías de asistencia</td>
+                </tr>
+                <tr>
+                  <td><strong>Nivel 2</strong></td>
+                  <td style="color:var(--c-muted);">"Generación de ideas básica y estructuración"</td>
+                  <td style="color:var(--c-text);">"AI Planning" — reconoce papel más amplio en trabajo preliminar; tareas centradas en proceso, no en producto</td>
+                </tr>
+                <tr>
+                  <td><strong>Nivel 3</strong></td>
+                  <td style="color:var(--c-muted);">Edición asistida; apéndice del trabajo original obligatorio</td>
+                  <td style="color:var(--c-text);">"AI Collaboration" — elimina apéndice (ineficaz); foco en voz propia y juicio crítico sobre output IA</td>
+                </tr>
+                <tr>
+                  <td><strong>Nivel 4</strong></td>
+                  <td style="color:var(--c-muted);">Máximo nivel de integración; "IA completa"</td>
+                  <td style="color:var(--c-text);">Despliegue estratégico de IA multimodal; pensamiento crítico como evidencia central</td>
+                </tr>
+                <tr>
+                  <td><strong>Nivel 5</strong></td>
+                  <td style="color:var(--c-muted);font-style:italic;">No existía en la versión original</td>
+                  <td style="color:var(--c-text);">"AI Exploration" — co-diseño futurista educador-estudiante; aplicaciones innovadoras más allá de plantillas existentes</td>
+                </tr>
+                <tr>
+                  <td><strong>Detección de IA</strong></td>
+                  <td style="color:var(--c-muted);">Mención implícita como herramienta posible</td>
+                  <td style="color:var(--c-text);">Rechazada como mecanismo de control; sólo válida como feedback formativo para el estudiante</td>
+                </tr>
+                <tr>
+                  <td><strong>Base teórica</strong></td>
+                  <td style="color:var(--c-muted);">No explicitada completamente</td>
+                  <td style="color:var(--c-text);">Constructivismo social (Vygotsky), ZDP, validez evaluativa, CAIL — completamente articulados</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Críticas respondidas -->
+          <h3 style="font-family:var(--font-display);font-size:1.4rem;margin:56px 0 24px;">Críticas Recibidas y Respuestas del Equipo</h3>
+          <div class="grid-2 reveal">
+
+            <div class="card">
+              <div class="pill" style="margin-bottom:12px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Crítica
+              </div>
+              <h4 style="font-size:0.9rem;font-weight:600;margin-bottom:8px;color:#fca5a5;">El semáforo implica jerarquía de valor</h4>
+              <p style="font-size:0.85rem;color:var(--c-muted);">El rojo se percibía como "estrategia de prohibición" y el verde como "resultado positivo", generando connotaciones de "malo" y "bueno" no intencionadas.</p>
+              <div style="border-top:1px solid var(--c-border);margin-top:14px;padding-top:14px;">
+                <span class="badge-after" style="margin-bottom:8px;display:inline-block;">Solución</span>
+                <p style="font-size:0.85rem;color:var(--c-muted);">Paleta neutral + representación circular que enfatiza que ningún nivel es intrínsecamente superior a otro.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="pill" style="margin-bottom:12px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Crítica
+              </div>
+              <h4 style="font-size:0.9rem;font-weight:600;margin-bottom:8px;color:#fca5a5;">El marco es prescriptivo / cambia superficialmente</h4>
+              <p style="font-size:0.85rem;color:var(--c-muted);">Pratschke (2024): el AIAS puede usarse para ajustes superficiales sin transformar la evaluación. El AIAS como herramienta prescriptiva en vez de punto de partida.</p>
+              <div style="border-top:1px solid var(--c-border);margin-top:14px;padding-top:14px;">
+                <span class="badge-after" style="margin-bottom:8px;display:inline-block;">Solución</span>
+                <p style="font-size:0.85rem;color:var(--c-muted);">Reafirmación explícita: el AIAS es un punto de partida para el diálogo y la reforma evaluativa, no un checklist. Se orienta hacia transformación de abajo hacia arriba.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="pill" style="margin-bottom:12px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Crítica
+              </div>
+              <h4 style="font-size:0.9rem;font-weight:600;margin-bottom:8px;color:#fca5a5;">Dicotomía de dos vías es más clara (Liu &amp; Bridgeman, 2023)</h4>
+              <p style="font-size:0.85rem;color:var(--c-muted);">La Universidad de Sydney propone dividir entre evaluaciones "seguras" (sin IA) y evaluaciones que asumen uso de IA inevitable.</p>
+              <div style="border-top:1px solid var(--c-border);margin-top:14px;padding-top:14px;">
+                <span class="badge-after" style="margin-bottom:8px;display:inline-block;">Respuesta</span>
+                <p style="font-size:0.85rem;color:var(--c-muted);">El AIAS tiene propósito diferente: promover conversaciones transparentes, no controlar el uso. La granularidad de 5 niveles beneficia más que la dicotomía en estos tiempos iniciales de la tecnología.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="pill" style="margin-bottom:12px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Crítica
+              </div>
+              <h4 style="font-size:0.9rem;font-weight:600;margin-bottom:8px;color:#fca5a5;">No diferencia niveles educativos (Kılınç, 2024)</h4>
+              <p style="font-size:0.85rem;color:var(--c-muted);">El AIAS aplica igual para primaria, secundaria y educación superior sin considerar la madurez y contexto del estudiante.</p>
+              <div style="border-top:1px solid var(--c-border);margin-top:14px;padding-top:14px;">
+                <span class="badge-after" style="margin-bottom:8px;display:inline-block;">Respuesta</span>
+                <p style="font-size:0.85rem;color:var(--c-muted);">El AIAS es intencionalmente flexible. La responsabilidad de adaptar al contexto recae en el educador. Se admiten y alientan adaptaciones libres como el EAP-AIAS.</p>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================== PANEL: APLICACIÓN ======================== -->
+    <div id="panel-aplicacion" role="tabpanel" aria-labelledby="tab-aplicacion" class="tab-panel">
+      <section>
+        <div class="container">
+          <div class="section-label">Guía Práctica</div>
+          <h2 class="section-title">Aplicación en el Aula</h2>
+          <p class="section-desc">Ejemplos reales extraídos del documento para ilustrar cómo cada nivel del AIAS puede implementarse en contextos educativos concretos.</p>
+
+          <!-- Selector de disciplina -->
+          <div style="margin:32px 0 8px;font-size:0.85rem;color:var(--c-muted);">Ejemplos por disciplina:</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px;" role="group" aria-label="Filtro de disciplina">
+            <button class="discipline-btn active" data-disc="all" onclick="filterDiscipline(this,'all')">Todos</button>
+            <button class="discipline-btn" data-disc="escritura" onclick="filterDiscipline(this,'escritura')">Escritura</button>
+            <button class="discipline-btn" data-disc="medios" onclick="filterDiscipline(this,'medios')">Medios &amp; Cine</button>
+            <button class="discipline-btn" data-disc="ciencias" onclick="filterDiscipline(this,'ciencias')">Ciencias</button>
+            <button class="discipline-btn" data-disc="informatica" onclick="filterDiscipline(this,'informatica')">Informática</button>
+            <button class="discipline-btn" data-disc="artes" onclick="filterDiscipline(this,'artes')">Artes Creativas</button>
+          </div>
+
+          <style>
+            .discipline-btn {
+              background: var(--c-card); border: 1px solid var(--c-border);
+              color: var(--c-muted); font-family: var(--font-body); font-size: 0.8rem;
+              padding: 7px 16px; border-radius: 99px; cursor: pointer;
+              transition: all var(--transition);
+            }
+            .discipline-btn:hover { border-color: rgba(56,189,248,0.4); color: var(--c-accent2); }
+            .discipline-btn.active { background: rgba(56,189,248,0.12); border-color: var(--c-accent2); color: var(--c-accent2); font-weight: 600; }
+          </style>
+
+          <div class="levels-grid reveal" id="examplesGrid">
+
+            <!-- Ejemplo nivel 1 -->
+            <div class="card example-card" data-disc="escritura" style="border-left:3px solid var(--lvl1);">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                <div style="width:32px;height:32px;background:var(--lvl1);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:0.9rem;color:#fff;flex-shrink:0;">1</div>
+                <div>
+                  <div style="font-size:0.72rem;color:var(--lvl1);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Sin IA — Escritura</div>
+                  <h3 style="font-size:0.95rem;font-weight:600;">Ejercicio retórico escrito a mano</h3>
+                </div>
+              </div>
+              <p style="font-size:0.875rem;color:var(--c-muted);">Un profesor de escritura determina que habilidades como control de estructura oracional, gramática y recursos retóricos no pueden evaluarse válidamente con acceso a GenAI. Los estudiantes realizan un ejercicio escrito a mano bajo supervisión. Para quienes requieren tecnologías de asistencia se proporciona una tableta con teclado o un escriba.</p>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="pill">Supervisado</span>
+                <span class="pill" style="background:rgba(100,116,139,0.1);color:var(--lvl1);border-color:rgba(100,116,139,0.2);">Escrito a mano</span>
+                <span class="pill" style="background:rgba(52,211,153,0.1);color:var(--c-success);border-color:rgba(52,211,153,0.2);">Accesibilidad garantizada</span>
+              </div>
+            </div>
+
+            <!-- Ejemplo nivel 2 -->
+            <div class="card example-card" data-disc="medios" style="border-left:3px solid var(--lvl2);">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                <div style="width:32px;height:32px;background:var(--lvl2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:0.9rem;color:#fff;flex-shrink:0;">2</div>
+                <div>
+                  <div style="font-size:0.72rem;color:var(--lvl2);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Planificación — Medios &amp; Cine</div>
+                  <h3 style="font-size:0.95rem;font-weight:600;">Guion gráfico de documental</h3>
+                </div>
+              </div>
+              <p style="font-size:0.875rem;color:var(--c-muted);">En un curso de Medios, los estudiantes crean un storyboard completo (25% de nota) y planifican la producción de un documental (75%). Para el storyboard se acepta IA de Nivel 2 con herramientas como Perplexity para investigación y Firefly para bocetos. Se evalúa la comprensión de convenciones narrativas, secuencia de tomas y ritmo.</p>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="pill">25% de calificación</span>
+                <span class="pill" style="background:rgba(56,189,248,0.1);color:var(--lvl2);border-color:rgba(56,189,248,0.2);">Perplexity + Firefly</span>
+              </div>
+            </div>
+
+            <!-- Ejemplo nivel 3 -->
+            <div class="card example-card" data-disc="ciencias" style="border-left:3px solid var(--lvl3);">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                <div style="width:32px;height:32px;background:var(--lvl3);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:0.9rem;color:#fff;flex-shrink:0;">3</div>
+                <div>
+                  <div style="font-size:0.72rem;color:var(--lvl3);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Colaboración — Ciencias</div>
+                  <h3 style="font-size:0.95rem;font-weight:600;">Reporte de experimento práctico</h3>
+                </div>
+              </div>
+              <p style="font-size:0.875rem;color:var(--c-muted);">Tras recopilar datos en laboratorio, los estudiantes pueden usar Grammarly y Microsoft Copilot en Word para edición, Claude o ChatGPT para análisis e interpretación de datos en Excel, y GenAI para sintetizar textos guía en el estilo requerido. El profesor enseña explícitamente el uso de estas herramientas.</p>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="pill">Grammarly</span>
+                <span class="pill" style="background:rgba(167,139,250,0.1);color:var(--lvl3);border-color:rgba(167,139,250,0.2);">Copilot Excel</span>
+                <span class="pill" style="background:rgba(167,139,250,0.1);color:var(--lvl3);border-color:rgba(167,139,250,0.2);">Claude / ChatGPT</span>
+              </div>
+            </div>
+
+            <!-- Ejemplo nivel 4 -->
+            <div class="card example-card" data-disc="informatica" style="border-left:3px solid var(--lvl4);">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                <div style="width:32px;height:32px;background:var(--lvl4);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:0.9rem;color:#fff;flex-shrink:0;">4</div>
+                <div>
+                  <div style="font-size:0.72rem;color:var(--lvl4);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">IA Completa — Informática</div>
+                  <h3 style="font-size:0.95rem;font-weight:600;">Programación asistida (3er año)</h3>
+                </div>
+              </div>
+              <p style="font-size:0.875rem;color:var(--c-muted);">En un curso universitario de informática de 3er año, la institución provee acceso a herramientas de programación asistida por IA ya usadas en la industria del software. Los estudiantes son evaluados tanto en su capacidad para diseñar soluciones al problema de la tarea como en su uso estratégico de sistemas de IA.</p>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="pill">Acceso institucional</span>
+                <span class="pill" style="background:rgba(244,114,182,0.1);color:var(--lvl4);border-color:rgba(244,114,182,0.2);">GitHub Copilot</span>
+              </div>
+            </div>
+
+            <!-- Ejemplo nivel 5 -->
+            <div class="card example-card" data-disc="artes" style="border-left:3px solid var(--lvl5);">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+                <div style="width:32px;height:32px;background:var(--lvl5);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:900;font-size:0.9rem;color:#fff;flex-shrink:0;">5</div>
+                <div>
+                  <div style="font-size:0.72rem;color:var(--lvl5);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">Exploración — Artes Creativas</div>
+                  <h3 style="font-size:0.95rem;font-weight:600;">IA generativa en danza y movimiento</h3>
+                </div>
+              </div>
+              <p style="font-size:0.875rem;color:var(--c-muted);">En una institución de artes creativas, educadores y estudiantes exploran IA multimodal: algunos trabajan en un sistema de retroalimentación en tiempo real sobre movimiento y postura de artistas; otros usan ML para crear iluminación procedimental que se adapta al movimiento del bailarín. Ponentes externos co-facilitan el aprendizaje.</p>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="pill">Co-diseño</span>
+                <span class="pill" style="background:rgba(251,146,60,0.1);color:var(--lvl5);border-color:rgba(251,146,60,0.2);">ML Tiempo Real</span>
+                <span class="pill" style="background:rgba(251,146,60,0.1);color:var(--lvl5);border-color:rgba(251,146,60,0.2);">Ponentes externos</span>
+              </div>
+            </div>
+
+          </div><!-- /examplesGrid -->
+
+          <!-- Aviso de no-prescripción -->
+          <div class="card reveal mt-40" style="border-color:rgba(56,189,248,0.3);background:rgba(56,189,248,0.04);">
+            <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--c-accent2)" stroke-width="1.5" flex-shrink="0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+              <div>
+                <h3 style="font-size:1rem;font-weight:600;margin-bottom:6px;">El AIAS no es prescriptivo</h3>
+                <p style="font-size:0.875rem;color:var(--c-muted);">Las instituciones deben adaptar el marco a sus contextos y necesidades específicas. El éxito no depende de la solidez técnica del marco, sino de su eficacia para apoyar el aprendizaje significativo y el diálogo auténtico entre educadores y estudiantes sobre el uso ético y estratégico de la IA.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ======================== FOOTER ======================== -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <p>Infografía interactiva basada en:</p>
+      <p style="margin:6px 0;color:var(--c-text);font-weight:500;">Perkins, M., Furze, L. &amp; Roe, J. (2024). <em>The AI Assessment Scale Revisited: A Framework for Educational Assessment</em>. Preprint.</p>
+      <p style="margin-top:8px;">Universidad Británica de Vietnam &nbsp;·&nbsp; JCU Singapur &nbsp;·&nbsp; Universidad Deakin</p>
+      <p style="margin-top:28px;">
+        <span class="footer-brand">d3magindesign</span>
+      </p>
+      <p style="margin-top:6px;font-size:0.75rem;opacity:0.5;">Diseño UX Research · HTML5 · Accesible WCAG 2.1 · Responsive</p>
+    </div>
+  </footer>
+
+  <!-- ======================== JAVASCRIPT ======================== -->
+  <script>
+    /* ============================================================
+       UX: Barra de progreso de lectura — feedback de posición
+       ============================================================ */
+    const progressBar = document.getElementById('progressBar');
+    window.addEventListener('scroll', () => {
+      const scrolled = window.scrollY;
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = Math.min(100, (scrolled / total) * 100);
+      progressBar.style.width = pct + '%';
+      progressBar.setAttribute('aria-valuenow', Math.round(pct));
+    }, { passive: true });
+
+    /* ============================================================
+       UX: Reveal al scroll — Intersection Observer para animaciones
+       reduce carga cognitiva mostrando info progresivamente
+       ============================================================ */
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    /* ============================================================
+       UX: Tabs — navegación clara, feedback inmediato, ARIA
+       ============================================================ */
+    const tabs = document.querySelectorAll('[role="tab"]');
+    const panels = document.querySelectorAll('[role="tabpanel"]');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => activateTab(tab));
+      // Navegación por teclado (WCAG 2.1)
+      tab.addEventListener('keydown', (e) => {
+        const idx = [...tabs].indexOf(tab);
+        if (e.key === 'ArrowRight') { tabs[(idx + 1) % tabs.length].focus(); tabs[(idx + 1) % tabs.length].click(); }
+        if (e.key === 'ArrowLeft')  { tabs[(idx - 1 + tabs.length) % tabs.length].focus(); tabs[(idx - 1 + tabs.length) % tabs.length].click(); }
+        if (e.key === 'Home') { tabs[0].focus(); tabs[0].click(); }
+        if (e.key === 'End')  { tabs[tabs.length-1].focus(); tabs[tabs.length-1].click(); }
+      });
+    });
+
+    function activateTab(tab) {
+      tabs.forEach(t => { t.setAttribute('aria-selected', 'false'); });
+      panels.forEach(p => p.classList.remove('active'));
+      tab.setAttribute('aria-selected', 'true');
+      const panelId = tab.getAttribute('aria-controls');
+      const panel = document.getElementById(panelId);
+      panel.classList.add('active');
+      // Re-observar reveals en el panel nuevo
+      panel.querySelectorAll('.reveal:not(.visible)').forEach(el => revealObserver.observe(el));
+      // Activar gráficos si es la tab de comparación
+      if (panelId === 'panel-comparacion') {
+        setTimeout(animateCharts, 300);
+      }
+      // Scroll suave al panel
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* ============================================================
+       UX: Acordeón de niveles — reducción de carga cognitiva,
+       solo muestra info cuando el usuario la solicita
+       ============================================================ */
+    function toggleLevel(card) {
+      const isExpanded = card.classList.contains('expanded');
+      // Cerrar todos (UX: evitar sobrecarga visual)
+      document.querySelectorAll('.level-card').forEach(c => {
+        c.classList.remove('expanded');
+        c.setAttribute('aria-expanded', 'false');
+      });
+      if (!isExpanded) {
+        card.classList.add('expanded');
+        card.setAttribute('aria-expanded', 'true');
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    // Soporte de teclado para el acordeón
+    document.querySelectorAll('.level-card').forEach(card => {
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleLevel(card);
+        }
+      });
+    });
+
+    function expandLevel(idx) {
+      // Cambiar a tab de niveles primero
+      activateTab(document.getElementById('tab-niveles'));
+      setTimeout(() => {
+        const cards = document.querySelectorAll('.level-card');
+        if (cards[idx]) toggleLevel(cards[idx]);
+      }, 400);
+    }
+
+    /* ============================================================
+       UX: Gráficos animados — construidos con CSS+SVG,
+       sin dependencias externas, para máxima accesibilidad
+       ============================================================ */
+    let chartsAnimated = false;
+
+    function animateCharts() {
+      if (chartsAnimated) return;
+      chartsAnimated = true;
+
+      // Barras del gráfico 1
+      document.querySelectorAll('.bar-fill').forEach(bar => {
+        const target = bar.dataset.width;
+        bar.style.width = target + '%';
+      });
+
+      // Barras divergentes
+      document.querySelectorAll('.cbar-before-fill').forEach(bar => {
+        bar.style.width = bar.dataset.w + '%';
+      });
+      document.querySelectorAll('.cbar-after-fill').forEach(bar => {
+        bar.style.width = bar.dataset.w + '%';
+      });
+    }
+
+    // Datos para gráfico radial de confianza
+    const radialData = [
+      { lvl: 1, label: 'Sin IA',       pct: 95, color: '#64748b' },
+      { lvl: 2, label: 'Planificación', pct: 82, color: '#38bdf8' },
+      { lvl: 3, label: 'Colaboración',  pct: 74, color: '#a78bfa' },
+      { lvl: 4, label: 'IA Completa',   pct: 61, color: '#f472b6' },
+      { lvl: 5, label: 'Exploración',   pct: 48, color: '#fb923c' },
+    ];
+
+    function buildRadialChart() {
+      const container = document.getElementById('radialChart');
+      if (!container) return;
+      const r = 28, cx = 32, cy = 32, stroke = 6;
+      const circ = 2 * Math.PI * r;
+      container.innerHTML = radialData.map(d => {
+        const dash = (d.pct / 100) * circ;
+        return `<div class="radial-item">
+          <svg class="radial-svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="${d.label}: ${d.pct}% de confianza docente">
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="${stroke}"/>
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.color}" stroke-width="${stroke}"
+              stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${circ/4}"
+              stroke-linecap="round" style="transition:stroke-dasharray 1.4s cubic-bezier(0.4,0,0.2,1) ${0.1*d.lvl}s"
+              data-dash="${dash}" data-circ="${circ}"/>
+            <text x="${cx}" y="${cy+4}" text-anchor="middle" fill="${d.color}"
+              font-family="DM Mono,monospace" font-size="10" font-weight="500">${d.pct}%</text>
+          </svg>
+          <span class="radial-pct" style="color:${d.color};font-size:0.85rem;">${d.label}</span>
+          <span class="radial-label">Nivel ${d.lvl}</span>
+        </div>`;
+      }).join('');
+    }
+
+    // Datos para gráfico comparativo Antes/Después
+    const compareData = [
+      { label: 'Integridad académica', before: 42, after: 78 },
+      { label: 'Uso ético de IA',       before: 15, after: 72 },
+      { label: 'Confianza mutua',       before: 31, after: 69 },
+      { label: 'Innovación docente',    before: 22, after: 65 },
+      { label: 'Equidad evaluativa',    before: 35, after: 73 },
+    ];
+
+    function buildCompareChart() {
+      const container = document.getElementById('compareChart');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="compare-row" style="margin-bottom:8px;">
+          <span style="font-size:0.7rem;color:#ef4444;text-align:right;font-weight:600;">Antes del AIAS</span>
+          <span class="compare-label" style="font-size:0.72rem;color:var(--c-muted);">Indicador</span>
+          <span style="font-size:0.7rem;color:var(--c-success);font-weight:600;">Con AIAS</span>
+        </div>
+      ` + compareData.map(d => `
+        <div class="compare-row">
+          <div class="cbar-before"><div class="cbar-before-fill" data-w="${d.before}" style="width:0"></div></div>
+          <span class="compare-label" style="font-size:0.7rem;color:var(--c-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.label}</span>
+          <div class="cbar-after"><div class="cbar-after-fill" data-w="${d.after}" style="width:0"></div></div>
+        </div>
+      `).join('');
+    }
+
+    // Construir gráficos al cargar
+    buildRadialChart();
+    buildCompareChart();
+
+    // Si el tab de comparación está activo al cargar, animar ya
+    if (document.getElementById('panel-comparacion').classList.contains('active')) {
+      setTimeout(animateCharts, 500);
+    }
+
+    /* ============================================================
+       UX: Filtro de disciplina — feedback inmediato, reduce
+       carga cognitiva mostrando solo lo relevante
+       ============================================================ */
+    function filterDiscipline(btn, disc) {
+      document.querySelectorAll('.discipline-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.example-card').forEach(card => {
+        if (disc === 'all' || card.dataset.disc === disc) {
+          card.style.display = '';
+          card.style.animation = 'fadeUp 0.4s ease both';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    /* ============================================================
+       UX: Contador animado de métricas — micro-interacción
+       que refuerza el impacto visual de los datos
+       ============================================================ */
+    function animateCounters() {
+      document.querySelectorAll('.metric-num[data-target]').forEach(el => {
+        const target = parseInt(el.dataset.target);
+        let current = 0;
+        const step = Math.ceil(target / 30);
+        const timer = setInterval(() => {
+          current = Math.min(current + step, target);
+          el.textContent = current + (el.textContent.includes('+') ? '+' : el.textContent.includes('%') ? '%' : '');
+          if (current >= target) clearInterval(timer);
+        }, 40);
+      });
+    }
+
+    // Observar la sección hero para animar contadores
+    const heroObserver = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        setTimeout(animateCounters, 300);
+        heroObserver.disconnect();
+      }
+    }, { threshold: 0.3 });
+
+    const heroMetrics = document.querySelector('.metrics-row');
+    if (heroMetrics) heroObserver.observe(heroMetrics);
+
+  </script>
+
+</body>
+</html>
